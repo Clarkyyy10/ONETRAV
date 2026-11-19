@@ -39,10 +39,7 @@ export function Money({
   const [display, setDisplay] = useState(animate ? 0 : centavos);
 
   useEffect(() => {
-    if (!animate || reduce) {
-      setDisplay(centavos);
-      return;
-    }
+    if (!animate || reduce) return;
     if (!inView) return;
     const controls = motionAnimate(0, centavos, {
       duration: 0.9,
@@ -52,12 +49,14 @@ export function Money({
     return () => controls.stop();
   }, [animate, reduce, inView, centavos]);
 
+  const visibleAmount = !animate || reduce ? centavos : display;
+
   return (
     <span
       ref={ref}
       className={`tnum ${sizeClasses[size]} ${muted ? "text-text-muted" : ""} ${className}`}
     >
-      {formatPeso(display)}
+      {formatPeso(visibleAmount)}
     </span>
   );
 }

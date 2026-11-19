@@ -9,11 +9,28 @@ import {
   type ManageState,
 } from "@/app/app/trips/[tripId]/manage";
 
-const asFormAction =
-  (a: (p: ManageState, fd: FormData) => Promise<ManageState>) =>
-  (fd: FormData) => {
-    void a({}, fd);
-  };
+function InvitePersonButton({ tripId, inviteeId }: { tripId: string; inviteeId: string }) {
+  const [state, action, pending] = useActionState<ManageState, FormData>(
+    sendInvitationAction,
+    {},
+  );
+  return (
+    <form action={action} className="text-right">
+      <input type="hidden" name="tripId" value={tripId} />
+      <input type="hidden" name="inviteeId" value={inviteeId} />
+      <input type="hidden" name="role" value="member" />
+      <button
+        type="submit"
+        disabled={pending || state.ok}
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-transform active:scale-[0.97] disabled:opacity-60"
+      >
+        <UserPlus size={14} weight="bold" />
+        {pending ? "Sending..." : state.ok ? "Invited" : "Invite"}
+      </button>
+      {state.error && <p role="alert" className="mt-1 max-w-48 text-xs text-danger">{state.error}</p>}
+    </form>
+  );
+}
 
 export function InviteMemberPanel({ tripId }: { tripId: string }) {
   const [state, formAction, pending] = useActionState<SearchState, FormData>(
@@ -30,6 +47,7 @@ export function InviteMemberPanel({ tripId }: { tripId: string }) {
       </p>
 
       <form action={formAction} className="mt-4 flex gap-2">
+        <input type="hidden" name="tripId" value={tripId} />
         <div className="flex flex-1 items-center rounded-control border border-border-strong bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
           <MagnifyingGlass size={16} className="mr-2 text-text-muted" />
           <input
@@ -71,18 +89,7 @@ export function InviteMemberPanel({ tripId }: { tripId: string }) {
                 <p className="truncate text-sm font-semibold">{r.name}</p>
                 <p className="tnum text-xs text-text-muted">@{r.publicId}</p>
               </div>
-              <form action={asFormAction(sendInvitationAction)}>
-                <input type="hidden" name="tripId" value={tripId} />
-                <input type="hidden" name="inviteeId" value={r.id} />
-                <input type="hidden" name="role" value="member" />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-pill bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-transform active:scale-[0.97]"
-                >
-                  <UserPlus size={14} weight="bold" />
-                  Invite
-                </button>
-              </form>
+              <InvitePersonButton tripId={tripId} inviteeId={r.id} />
             </li>
           ))}
         </ul>

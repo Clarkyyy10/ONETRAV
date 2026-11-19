@@ -13,7 +13,7 @@ export function InviteResponseButtons({ inviteId }: { inviteId: string }) {
     acceptInvitationAction,
     {},
   );
-  const [, decline, declining] = useActionState<InviteState, FormData>(
+  const [decState, decline, declining] = useActionState<InviteState, FormData>(
     declineInvitationAction,
     {},
   );
@@ -29,7 +29,7 @@ export function InviteResponseButtons({ inviteId }: { inviteId: string }) {
             className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
           >
             <Check size={16} weight="bold" />
-            {accepting ? "Joining..." : "Accept"}
+            {accepting ? "Joining trip..." : "Accept invitation"}
           </button>
         </form>
         <form action={decline}>
@@ -47,6 +47,11 @@ export function InviteResponseButtons({ inviteId }: { inviteId: string }) {
       {accState.error && (
         <p role="alert" className="text-sm text-danger">
           {accState.error}
+        </p>
+      )}
+      {decState.error && (
+        <p role="alert" className="text-sm text-danger">
+          {decState.error}
         </p>
       )}
     </div>

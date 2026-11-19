@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { AddBudgetItemForm } from "@/components/app/AddBudgetItemForm";
 import { InlineDelete } from "@/components/app/InlineDelete";
 import { deleteBudgetItemAction } from "@/app/app/trips/[tripId]/actions";
-import { getTripView } from "@/lib/data/trips";
+import { getMyTripContext, getTripView } from "@/lib/data/trips";
 import type { BudgetCategory, BudgetLine } from "@/lib/mock";
 
 export default async function BudgetPage({
@@ -13,8 +13,17 @@ export default async function BudgetPage({
   params: Promise<{ tripId: string }>;
 }) {
   const { tripId } = await params;
-  const trip = await getTripView(tripId);
+  const [trip, { canManageFinance }] = await Promise.all([
+    getTripView(tripId),
+    getMyTripContext(tripId),
+  ]);
   if (!trip) notFound();
+
+  const viewOnlyNote = (
+    <p className="text-center text-sm text-text-muted">
+      Only the Host, Admins and the Treasurer can change the budget.
+    </p>
+  );
 
   if (trip.budget.length === 0) {
     return (
@@ -25,7 +34,7 @@ export default async function BudgetPage({
           the group&rsquo;s funding target.
         </p>
         <div className="mt-6">
-          <AddBudgetItemForm tripId={trip.id} />
+          {canManageFinance ? <AddBudgetItemForm tripId={trip.id} /> : viewOnlyNote}
         </div>
       </div>
     );
@@ -112,11 +121,13 @@ export default async function BudgetPage({
                             </span>
                           )}
                         </div>
-                        <InlineDelete
-                          action={deleteBudgetItemAction}
-                          fields={{ tripId: trip.id, itemId: line.id }}
-                          confirmText="Remove this budget item?"
-                        />
+                        {canManageFinance && (
+                          <InlineDelete
+                            action={deleteBudgetItemAction}
+                            fields={{ tripId: trip.id, itemId: line.id }}
+                            confirmText="Remove this budget item?"
+                          />
+                        )}
                       </div>
                     </li>
                   );
@@ -127,7 +138,7 @@ export default async function BudgetPage({
         })}
       </div>
 
-      <AddBudgetItemForm tripId={trip.id} />
+      {canManageFinance ? <AddBudgetItemForm tripId={trip.id} /> : viewOnlyNote}
     </div>
   );
 }

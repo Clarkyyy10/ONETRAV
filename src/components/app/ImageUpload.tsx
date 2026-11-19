@@ -6,6 +6,16 @@ import { UploadSimple } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 
 type PersistState = { error?: string; ok?: boolean };
+type ImageBucket = "avatars" | "trip-covers";
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/avif": "avif",
+  "image/gif": "gif",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 export function ImageUpload({
   bucket,
@@ -15,7 +25,7 @@ export function ImageUpload({
   action,
   label = "Upload image",
 }: {
-  bucket: string;
+  bucket: ImageBucket;
   folder: string;
   fieldName: string;
   extraFields?: Record<string, string>;
@@ -30,32 +40,53 @@ export function ImageUpload({
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    const extension = IMAGE_EXTENSIONS[file.type];
+    if (!extension) {
+      setError("Choose a JPG, PNG, WebP, AVIF, or GIF image.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError("Choose an image smaller than 5 MB.");
+      e.target.value = "";
+      return;
+    }
     setBusy(true);
     setError(null);
 
     const supabase = createClient();
-    const ext = file.name.split(".").pop() || "jpg";
-    const path = `${folder}/${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage
-      .from(bucket)
-      .upload(path, file, { upsert: true, cacheControl: "3600" });
-    if (upErr) {
-      setError("Upload failed. Please try again.");
+    const path = `${folder}/${crypto.randomUUID()}.${extension}`;
+
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from(bucket)
+        .upload(path, file, {
+          cacheControl: "3600",
+          contentType: file.type,
+          upsert: false,
+        });
+      if (uploadError) {
+        setError("Upload failed. Please try again.");
+        return;
+      }
+
+      const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+      const fd = new FormData();
+      for (const [key, value] of Object.entries(extraFields)) fd.append(key, value);
+      fd.append(fieldName, data.publicUrl);
+      const result = await action({}, fd);
+      if (result?.error) {
+        await supabase.storage.from(bucket).remove([path]);
+        setError(result.error);
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Upload failed. Check your connection and try again.");
+    } finally {
       setBusy(false);
-      return;
+      if (inputRef.current) inputRef.current.value = "";
     }
-    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(extraFields)) fd.append(k, v);
-    fd.append(fieldName, data.publicUrl);
-    const res = await action({}, fd);
-    if (res?.error) {
-      setError(res.error);
-      setBusy(false);
-      return;
-    }
-    setBusy(false);
-    router.refresh();
   }
 
   return (

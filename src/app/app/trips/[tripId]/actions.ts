@@ -3,6 +3,13 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import {
+  optionalDateSchema,
+  optionalHttpUrlSchema,
+  pesoAmountSchema,
+  positivePesoAmountSchema,
+  quantitySchema,
+} from "@/lib/validation";
 import { pesosToCentavos, logActivity } from "@/lib/data/mutations";
 import { formatPeso, computeEstimatedCentavos, type CostType } from "@/lib/money";
 
@@ -33,7 +40,7 @@ function estimate(
 
 const contributionSchema = z.object({
   tripId: z.string().uuid(),
-  amount: z.coerce.number().positive("Enter an amount greater than zero."),
+  amount: positivePesoAmountSchema,
   method: z.string().trim().max(40).optional(),
 });
 
@@ -106,6 +113,7 @@ export async function verifyContributionAction(
       verified_at: new Date().toISOString(),
     })
     .eq("id", parsed.data.contributionId)
+    .eq("trip_id", parsed.data.tripId)
     .eq("status", "pending")
     .select("amount_centavos")
     .maybeSingle();
@@ -160,11 +168,15 @@ export async function setContributionStatusAction(
     patch.verified_by = user.id;
     patch.verified_at = new Date().toISOString();
   }
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("contributions")
     .update(patch)
-    .eq("id", parsed.data.contributionId);
+    .eq("id", parsed.data.contributionId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "You don't have permission to change this contribution." };
+  if (!updated) return { error: "That contribution no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -195,11 +207,16 @@ export async function deleteContributionAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase
+  const { data: removed, error } = await supabase
     .from("contributions")
     .delete()
-    .eq("id", parsed.data.contributionId);
+    .eq("id", parsed.data.contributionId)
+    .eq("trip_id", parsed.data.tripId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "This contribution can't be removed." };
+  if (!removed) return { error: "Only a pending contribution from this trip can be removed." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -220,9 +237,9 @@ const budgetSchema = z.object({
   name: z.string().trim().min(1, "Give the item a name.").max(120),
   category: z.string().trim().min(1, "Choose or type a category.").max(40),
   costType: costTypeSchema.default("fixed"),
-  amount: z.coerce.number().min(0).optional(),
-  unitPrice: z.coerce.number().min(0).optional(),
-  quantity: z.coerce.number().int().min(0).optional(),
+  amount: pesoAmountSchema.optional(),
+  unitPrice: pesoAmountSchema.optional(),
+  quantity: quantitySchema.optional(),
 });
 
 export async function addBudgetItemAction(
@@ -262,7 +279,7 @@ export async function addBudgetItemAction(
     estimated_centavos: estimatedCentavos,
     created_by: user.id,
   });
-  if (error) return { error: "We couldn't add this budget item. Please try again." };
+  if (error) return { error: "We couldn't add this budget item. Only the Host, Admins and the Treasurer can change the budget." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -281,7 +298,7 @@ export async function updateBudgetItemAction(
   formData: FormData,
 ): Promise<ActionState> {
   const parsed = budgetSchema
-    .extend({ itemId: z.string().uuid(), actual: z.coerce.number().min(0).optional() })
+    .extend({ itemId: z.string().uuid(), actual: pesoAmountSchema.optional() })
     .safeParse({
       itemId: formData.get("itemId"),
       tripId: formData.get("tripId"),
@@ -308,7 +325,7 @@ export async function updateBudgetItemAction(
     parsed.data.quantity,
   );
   const actualStr = formData.get("actual");
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("budget_items")
     .update({
       name: parsed.data.name,
@@ -322,8 +339,12 @@ export async function updateBudgetItemAction(
           ? null
           : pesosToCentavos(parsed.data.actual ?? 0),
     })
-    .eq("id", parsed.data.itemId);
+    .eq("id", parsed.data.itemId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't save this budget item." };
+  if (!updated) return { error: "That budget item no longer exists, or you don't have permission to change it." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -353,8 +374,15 @@ export async function deleteBudgetItemAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase.from("budget_items").delete().eq("id", parsed.data.itemId);
+  const { data: removed, error } = await supabase
+    .from("budget_items")
+    .delete()
+    .eq("id", parsed.data.itemId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't remove this budget item." };
+  if (!removed) return { error: "That budget item no longer exists, or you don't have permission to change it." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -373,7 +401,7 @@ export async function deleteBudgetItemAction(
 const daySchema = z.object({
   tripId: z.string().uuid(),
   title: z.string().trim().max(80).optional(),
-  date: z.string().optional(),
+  date: optionalDateSchema,
 });
 
 export async function addItineraryDayAction(
@@ -440,14 +468,18 @@ export async function updateItineraryDayAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("itinerary_days")
     .update({
       title: parsed.data.title?.trim() || null,
       date: parsed.data.date || null,
     })
-    .eq("id", parsed.data.dayId);
+    .eq("id", parsed.data.dayId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't rename this day." };
+  if (!updated) return { error: "That itinerary day no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -477,8 +509,15 @@ export async function deleteItineraryDayAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase.from("itinerary_days").delete().eq("id", parsed.data.dayId);
+  const { data: removed, error } = await supabase
+    .from("itinerary_days")
+    .delete()
+    .eq("id", parsed.data.dayId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't remove this day." };
+  if (!removed) return { error: "That itinerary day no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -501,12 +540,12 @@ const itemSchema = z.object({
   category: z.string().trim().min(1).max(40).default("other"),
   time: z.string().trim().max(20).optional(),
   location: z.string().trim().max(160).optional(),
-  mapLink: z.string().trim().max(600).optional(),
+  mapLink: optionalHttpUrlSchema,
   description: z.string().trim().max(300).optional(),
   costType: costTypeSchema.default("fixed"),
-  amount: z.coerce.number().min(0).optional(),
-  unitPrice: z.coerce.number().min(0).optional(),
-  quantity: z.coerce.number().int().min(0).optional(),
+  amount: pesoAmountSchema.optional(),
+  unitPrice: pesoAmountSchema.optional(),
+  quantity: quantitySchema.optional(),
 });
 
 function itemInsertFields(d: z.infer<typeof itemSchema>) {
@@ -554,6 +593,14 @@ export async function addItineraryItemAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
+  const { data: day } = await supabase
+    .from("itinerary_days")
+    .select("id")
+    .eq("id", parsed.data.dayId)
+    .eq("trip_id", parsed.data.tripId)
+    .maybeSingle();
+  if (!day) return { error: "That itinerary day does not belong to this trip." };
+
   const { count } = await supabase
     .from("itinerary_items")
     .select("id", { count: "exact", head: true })
@@ -587,7 +634,8 @@ export async function updateItineraryItemAction(
   const base = parseItem(formData);
   const itemId = formData.get("itemId");
   if (!base.success) return { error: base.error.issues[0].message };
-  if (typeof itemId !== "string") return { error: "Missing item." };
+  const parsedItemId = z.string().uuid().safeParse(itemId);
+  if (!parsedItemId.success) return { error: "Missing item." };
 
   const supabase = await createClient();
   const {
@@ -595,18 +643,23 @@ export async function updateItineraryItemAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("itinerary_items")
     .update(itemInsertFields(base.data))
-    .eq("id", itemId);
+    .eq("id", parsedItemId.data)
+    .eq("trip_id", base.data.tripId)
+    .eq("itinerary_day_id", base.data.dayId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't save this stop." };
+  if (!updated) return { error: "That stop no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: base.data.tripId,
     actorId: user.id,
     action: "itinerary.item_updated",
     entityType: "itinerary_item",
-    entityId: itemId,
+    entityId: parsedItemId.data,
     kind: "budget",
     text: `Updated "${base.data.title}" in the itinerary`,
   });
@@ -629,8 +682,15 @@ export async function deleteItineraryItemAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase.from("itinerary_items").delete().eq("id", parsed.data.itemId);
+  const { data: removed, error } = await supabase
+    .from("itinerary_items")
+    .delete()
+    .eq("id", parsed.data.itemId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't remove this stop." };
+  if (!removed) return { error: "That stop no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -671,6 +731,7 @@ export async function moveItineraryItemAction(
     .from("itinerary_items")
     .select("id, itinerary_day_id, sort_order")
     .eq("id", parsed.data.itemId)
+    .eq("trip_id", parsed.data.tripId)
     .maybeSingle();
   if (!item) return { error: "That stop no longer exists." };
 
@@ -678,6 +739,7 @@ export async function moveItineraryItemAction(
     .from("itinerary_items")
     .select("id, sort_order")
     .eq("itinerary_day_id", item.itinerary_day_id)
+    .eq("trip_id", parsed.data.tripId)
     .order("sort_order");
   if (!siblings) return { ok: true };
 
@@ -686,8 +748,19 @@ export async function moveItineraryItemAction(
   if (target < 0 || target >= siblings.length) return { ok: true };
 
   const neighbor = siblings[target];
-  await supabase.from("itinerary_items").update({ sort_order: neighbor.sort_order }).eq("id", item.id);
-  await supabase.from("itinerary_items").update({ sort_order: item.sort_order }).eq("id", neighbor.id);
+  const [{ error: firstError }, { error: secondError }] = await Promise.all([
+    supabase
+      .from("itinerary_items")
+      .update({ sort_order: neighbor.sort_order })
+      .eq("id", item.id)
+      .eq("trip_id", parsed.data.tripId),
+    supabase
+      .from("itinerary_items")
+      .update({ sort_order: item.sort_order })
+      .eq("id", neighbor.id)
+      .eq("trip_id", parsed.data.tripId),
+  ]);
+  if (firstError || secondError) return { error: "We couldn't reorder this stop." };
 
   revalidateTrip(parsed.data.tripId, "itinerary");
   return { ok: true };
@@ -699,9 +772,9 @@ const expenseSchema = z.object({
   tripId: z.string().uuid(),
   description: z.string().trim().min(1, "Describe the expense.").max(160),
   category: z.string().trim().min(1).max(40).default("other"),
-  amount: z.coerce.number().min(0, "Amount can't be negative."),
+  amount: pesoAmountSchema,
   paidBy: z.string().uuid().optional(),
-  date: z.string().optional(),
+  date: optionalDateSchema,
 });
 
 export async function addExpenseAction(
@@ -724,13 +797,23 @@ export async function addExpenseAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
+  const paidBy = parsed.data.paidBy || user.id;
+  const { data: payer } = await supabase
+    .from("trip_members")
+    .select("id")
+    .eq("trip_id", parsed.data.tripId)
+    .eq("user_id", paidBy)
+    .eq("participation_status", "going")
+    .maybeSingle();
+  if (!payer) return { error: "The payer must be an active member of this trip." };
+
   const amountCentavos = pesosToCentavos(parsed.data.amount);
   const { error } = await supabase.from("expenses").insert({
     trip_id: parsed.data.tripId,
     description: parsed.data.description,
     category: parsed.data.category.toLowerCase(),
     amount_centavos: amountCentavos,
-    paid_by: parsed.data.paidBy || user.id,
+    paid_by: paidBy,
     expense_date: parsed.data.date || null,
     created_by: user.id,
     status: "recorded",
@@ -772,17 +855,31 @@ export async function updateExpenseAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase
+  const paidBy = parsed.data.paidBy || user.id;
+  const { data: payer } = await supabase
+    .from("trip_members")
+    .select("id")
+    .eq("trip_id", parsed.data.tripId)
+    .eq("user_id", paidBy)
+    .eq("participation_status", "going")
+    .maybeSingle();
+  if (!payer) return { error: "The payer must be an active member of this trip." };
+
+  const { data: updated, error } = await supabase
     .from("expenses")
     .update({
       description: parsed.data.description,
       category: parsed.data.category.toLowerCase(),
       amount_centavos: pesosToCentavos(parsed.data.amount),
-      paid_by: parsed.data.paidBy || user.id,
+      paid_by: paidBy,
       expense_date: parsed.data.date || null,
     })
-    .eq("id", parsed.data.expenseId);
+    .eq("id", parsed.data.expenseId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't save this expense." };
+  if (!updated) return { error: "That expense no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,
@@ -812,8 +909,15 @@ export async function deleteExpenseAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase.from("expenses").delete().eq("id", parsed.data.expenseId);
+  const { data: removed, error } = await supabase
+    .from("expenses")
+    .delete()
+    .eq("id", parsed.data.expenseId)
+    .eq("trip_id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "We couldn't remove this expense." };
+  if (!removed) return { error: "That expense no longer exists in this trip." };
 
   await logActivity(supabase, {
     tripId: parsed.data.tripId,

@@ -25,13 +25,20 @@ export function SignupForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <Field label="Name" name="name" autoComplete="name" placeholder="e.g. Clark" />
+      <Field
+        label="Name"
+        name="name"
+        autoComplete="name"
+        placeholder="e.g. Clark"
+        maxLength={80}
+      />
       <Field
         label="Email"
         name="email"
         type="email"
         autoComplete="email"
         placeholder="you@email.com"
+        maxLength={254}
       />
       <Field
         label="Password"
@@ -39,6 +46,8 @@ export function SignupForm() {
         type="password"
         autoComplete="new-password"
         placeholder="At least 8 characters"
+        minLength={8}
+        maxLength={128}
       />
 
       {state.error && (

@@ -57,9 +57,13 @@ export default async function DashboardPage() {
 
   // Personal snapshot from the first trip the user participates in.
   const mine = trips.find((t) =>
-    t.members.some((m) => m.name === name && m.target > 0),
+    t.members.some(
+      (m) => (profile?.id ? m.id === profile.id : m.name === name) && m.target > 0,
+    ),
   );
-  const me = mine?.members.find((m) => m.name === name);
+  const me = mine?.members.find((m) =>
+    profile?.id ? m.id === profile.id : m.name === name,
+  );
   const myRemaining = me ? Math.max(0, me.target - me.paid) : 0;
 
   return (

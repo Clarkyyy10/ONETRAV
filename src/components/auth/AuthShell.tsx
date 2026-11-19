@@ -44,6 +44,8 @@ export function Field({
   autoComplete,
   placeholder,
   required = true,
+  minLength,
+  maxLength,
 }: {
   label: string;
   name: string;
@@ -51,6 +53,8 @@ export function Field({
   autoComplete?: string;
   placeholder?: string;
   required?: boolean;
+  minLength?: number;
+  maxLength?: number;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -64,6 +68,8 @@ export function Field({
         autoComplete={autoComplete}
         placeholder={placeholder}
         required={required}
+        minLength={minLength}
+        maxLength={maxLength}
         className="rounded-control border border-border-strong bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30"
       />
     </div>
