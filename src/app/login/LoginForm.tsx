@@ -21,6 +21,7 @@ export function LoginForm({ next }: { next?: string }) {
         type="email"
         autoComplete="email"
         placeholder="you@email.com"
+        maxLength={254}
       />
       <Field
         label="Password"
@@ -28,6 +29,7 @@ export function LoginForm({ next }: { next?: string }) {
         type="password"
         autoComplete="current-password"
         placeholder="Your password"
+        maxLength={128}
       />
 
       {state.error && (

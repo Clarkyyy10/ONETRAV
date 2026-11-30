@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { Crown, Clock } from "@phosphor-icons/react/dist/ssr";
+import { Crown, Clock, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { Money } from "@/components/ui/Money";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -32,17 +31,24 @@ export default async function MembersPage({
     getTripInvitations(tripId),
     getMyTripContext(tripId),
   ]);
-  if (members.length === 0) notFound();
 
-  const canManage = ctx.canManageFinance;
+  const canManage = ctx.canManageMembers;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       {/* Member cards */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold tracking-tight">
-          Members <span className="text-text-muted">({members.length})</span>
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight">Members</h2>
+          <span className="text-sm text-text-muted">{members.length} {members.length === 1 ? "member" : "members"}</span>
+        </div>
+        {members.length === 1 && canManage && (
+          <div className="rounded-card border border-dashed border-border-strong bg-surface-2/50 p-5 text-center">
+            <UsersThree size={28} className="mx-auto text-accent" weight="duotone" />
+            <p className="mt-2 font-semibold">No other members yet</p>
+            <p className="mt-1 text-sm text-text-secondary">Invite your friends to start planning together.</p>
+          </div>
+        )}
         {members.map((m) => {
           const pct = fundingPercent(m.paid, m.target);
           const editableRole = m.role !== "owner" && !m.isCreator;
@@ -72,7 +78,7 @@ export default async function MembersPage({
                   />
                 ) : (
                   <Badge tone={roleTone[m.role] ?? "neutral"}>
-                    <span className="capitalize">{m.role}</span>
+                    <span className="capitalize">{m.isCreator ? "Host" : m.role}</span>
                   </Badge>
                 )}
                 {canManage && editableRole && (
@@ -113,12 +119,15 @@ export default async function MembersPage({
       </section>
 
       {/* Pending invitations */}
-      {invites.length > 0 && (
+      {canManage && (
         <section className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
-          <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-text-muted">
-            Pending invitations
-          </h2>
-          <ul className="mt-3 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold tracking-tight">Pending invitations</h2>
+            <span className="text-sm text-text-muted">{invites.length} pending</span>
+          </div>
+          {invites.length === 0 ? (
+            <p className="mt-3 text-sm text-text-secondary">No pending invitations.</p>
+          ) : <ul className="mt-3 space-y-2">
             {invites.map((inv) => (
               <li key={inv.id} className="flex items-center gap-3 py-1.5">
                 <Clock size={18} weight="fill" className="shrink-0 text-warning" />
@@ -137,11 +146,11 @@ export default async function MembersPage({
                 )}
               </li>
             ))}
-          </ul>
+          </ul>}
         </section>
       )}
 
-      <InviteMemberPanel tripId={tripId} />
+      {canManage && <InviteMemberPanel tripId={tripId} />}
     </div>
   );
 }

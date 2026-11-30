@@ -333,6 +333,7 @@ export type Database = {
           contribution_target_centavos: number
           id: string
           participation_status: string
+          role: Database["public"]["Enums"]["member_role"]
           trip_id: string
           user_id: string
         }
@@ -340,6 +341,7 @@ export type Database = {
           contribution_target_centavos?: number
           id?: string
           participation_status?: string
+          role?: Database["public"]["Enums"]["member_role"]
           trip_id: string
           user_id: string
         }
@@ -391,7 +393,68 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_trip_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: string
+      }
+      cancel_trip_invitation: {
+        Args: { p_invitation_id: string; p_trip_id: string }
+        Returns: string
+      }
+      create_trip_invitation: {
+        Args: {
+          p_invitee_id: string
+          p_role?: Database["public"]["Enums"]["member_role"]
+          p_trip_id: string
+        }
+        Returns: string
+      }
+      create_trip: {
+        Args: {
+          p_cover_seed: string
+          p_destination: string
+          p_end_date: string | null
+          p_name: string
+          p_start_date: string | null
+          p_target_centavos: number
+        }
+        Returns: string
+      }
+      decline_trip_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: string
+      }
+      ensure_personal_group: {
+        Args: { p_name: string }
+        Returns: string
+      }
+      remove_trip_member: {
+        Args: { p_trip_id: string; p_user_id: string }
+        Returns: string
+      }
+      update_trip_member_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["member_role"]
+          p_trip_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      update_trip_settings: {
+        Args: {
+          p_contribution_mode: string
+          p_description: string
+          p_destination: string
+          p_end_date: string | null
+          p_funding_deadline: string | null
+          p_name: string
+          p_start_date: string | null
+          p_status: Database["public"]["Enums"]["trip_status"]
+          p_target_centavos: number
+          p_trip_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       contribution_status:

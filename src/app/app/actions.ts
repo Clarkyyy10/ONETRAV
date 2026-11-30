@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { pesosToCentavos, ensureGroup, logActivity } from "@/lib/data/mutations";
+import { optionalDateSchema, pesoAmountSchema } from "@/lib/validation";
 
 export type ActionState = { error?: string };
 
@@ -21,9 +22,9 @@ function slugify(input: string): string {
 const createTripSchema = z.object({
   name: z.string().trim().min(1, "Give your trip a name.").max(120),
   destination: z.string().trim().max(120).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-  target: z.coerce.number().min(0).optional(),
+  startDate: optionalDateSchema,
+  endDate: optionalDateSchema,
+  target: pesoAmountSchema.optional(),
 });
 
 export async function createTripAction(
@@ -50,53 +51,22 @@ export async function createTripAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const displayName =
-    (user.user_metadata?.name as string | undefined) ??
-    user.email?.split("@")[0] ??
-    "You";
-  const groupId = await ensureGroup(supabase, user.id, displayName);
-  if (!groupId) return { error: "We couldn't set up your group. Please try again." };
-
   const targetCentavos = pesosToCentavos(parsed.data.target ?? 0);
-  const { data: trip, error } = await supabase
-    .from("trips")
-    .insert({
-      group_id: groupId,
-      name: parsed.data.name,
-      destination: parsed.data.destination || null,
-      start_date: startDate || null,
-      end_date: endDate || null,
-      status: targetCentavos > 0 ? "funding" : "planning",
-      target_centavos: targetCentavos,
-      cover_seed: slugify(parsed.data.destination || parsed.data.name),
-      created_by: user.id,
-    })
-    .select("id")
-    .single();
+  const { data: tripId, error } = await supabase.rpc("create_trip", {
+    p_name: parsed.data.name,
+    p_destination: parsed.data.destination || "",
+    p_start_date: startDate || null,
+    p_end_date: endDate || null,
+    p_target_centavos: targetCentavos,
+    p_cover_seed: slugify(parsed.data.destination || parsed.data.name),
+  });
 
-  if (error || !trip) {
+  if (error || !tripId) {
     return { error: "We couldn't create this trip. Please try again." };
   }
 
-  await supabase.from("trip_members").insert({
-    trip_id: trip.id,
-    user_id: user.id,
-    contribution_target_centavos: targetCentavos,
-  });
-
-  await logActivity(supabase, {
-    tripId: trip.id,
-    groupId,
-    actorId: user.id,
-    action: "trip.created",
-    entityType: "trip",
-    entityId: trip.id,
-    kind: "member",
-    text: `Created the trip "${parsed.data.name}"`,
-  });
-
   revalidatePath("/app");
-  redirect(`/app/trips/${trip.id}`);
+  redirect(`/app/trips/${tripId}`);
 }
 
 /** Seed a fully-populated sample trip so a new account has something to explore. */
@@ -138,6 +108,7 @@ export async function seedSampleTripAction(): Promise<void> {
   await supabase.from("trip_members").insert({
     trip_id: tripId,
     user_id: user.id,
+    role: "owner",
     contribution_target_centavos: target,
   });
 

@@ -54,6 +54,7 @@ interface ContributionRow {
 interface TripMemberRow {
   user_id: string;
   contribution_target_centavos: number;
+  participation_status: string;
   profiles: { id?: string; name: string } | null;
 }
 interface BudgetRow {
@@ -116,7 +117,7 @@ function buildMembers(
   members: TripMemberRow[],
   contributions: ContributionRow[],
 ): Member[] {
-  return members.map((m) => {
+  return members.filter((m) => m.participation_status === "going").map((m) => {
     const paid = contributions
       .filter((c) => c.member_user_id === m.user_id && c.status === "verified")
       .reduce((sum, c) => sum + c.amount_centavos, 0);
@@ -141,7 +142,7 @@ export async function getDashboardTrips(): Promise<Trip[]> {
   const { data, error } = await supabase
     .from("trips")
     .select(
-      "id,name,destination,start_date,end_date,status,cover_seed,cover_image_url,target_centavos, trip_members(user_id,contribution_target_centavos,profiles(id,name)), contributions(amount_centavos,status,member_user_id), budget_items(actual_centavos)",
+      "id,name,destination,start_date,end_date,status,cover_seed,cover_image_url,target_centavos, trip_members(user_id,contribution_target_centavos,participation_status,profiles(id,name)), contributions(amount_centavos,status,member_user_id), budget_items(actual_centavos)",
     )
     .order("created_at", { ascending: false });
 
@@ -172,7 +173,7 @@ export async function getTripView(tripId: string): Promise<Trip | null> {
   const { data, error } = await supabase
     .from("trips")
     .select(
-      "id,name,destination,start_date,end_date,status,cover_seed,cover_image_url,target_centavos, trip_members(user_id,contribution_target_centavos,profiles(id,name)), contributions(amount_centavos,status,member_user_id), budget_items(id,category,name,estimated_centavos,actual_centavos), itinerary_days(id,title,date,sort_order,itinerary_items(id,start_time,title,description,location,category,estimated_centavos,sort_order)), activity_logs(id,action,metadata,created_at)",
+      "id,name,destination,start_date,end_date,status,cover_seed,cover_image_url,target_centavos, trip_members(user_id,contribution_target_centavos,participation_status,profiles(id,name)), contributions(amount_centavos,status,member_user_id), budget_items(id,category,name,estimated_centavos,actual_centavos), itinerary_days(id,title,date,sort_order,itinerary_items(id,start_time,title,description,location,category,estimated_centavos,sort_order)), activity_logs(id,action,metadata,created_at)",
     )
     .eq("id", tripId)
     .maybeSingle();
@@ -292,35 +293,46 @@ export async function getTripContributions(
   });
 }
 
-/** The current user's context for a trip: id + whether they can manage finances. */
+/** Current user's active trip membership and role-derived permissions. */
 export async function getMyTripContext(
   tripId: string,
-): Promise<{ userId: string | null; canManageFinance: boolean }> {
+): Promise<{ userId: string | null; canManageFinance: boolean; canManageMembers: boolean }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { userId: null, canManageFinance: false };
+  if (!user) return { userId: null, canManageFinance: false, canManageMembers: false };
 
   const { data: trip } = await supabase
     .from("trips")
     .select("group_id")
     .eq("id", tripId)
     .maybeSingle();
-  if (!trip) return { userId: user.id, canManageFinance: false };
+  if (!trip) return { userId: user.id, canManageFinance: false, canManageMembers: false };
 
-  const { data: membership } = await supabase
-    .from("group_members")
-    .select("role")
-    .eq("group_id", trip.group_id)
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [{ data: membership }, { data: tripMembership }] = await Promise.all([
+    supabase
+      .from("group_members")
+      .select("role,status")
+      .eq("group_id", trip.group_id)
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("trip_members")
+      .select("id,role")
+      .eq("trip_id", tripId)
+      .eq("user_id", user.id)
+      .eq("participation_status", "going")
+      .maybeSingle(),
+  ]);
 
-  const role = membership?.role;
+  const role = tripMembership?.role;
+  const active = membership?.status === "active" && Boolean(tripMembership);
   return {
     userId: user.id,
     canManageFinance:
-      role === "owner" || role === "admin" || role === "treasurer",
+      active && (role === "owner" || role === "admin" || role === "treasurer"),
+    canManageMembers: active && (role === "owner" || role === "admin"),
   };
 }
 
@@ -404,30 +416,33 @@ export async function getTripMembers(tripId: string): Promise<MemberCard[]> {
     .maybeSingle();
   if (!trip) return [];
 
-  const [{ data: gm }, { data: tm }, { data: contribs }] = await Promise.all([
-    supabase
-      .from("group_members")
-      .select("user_id, role, profiles(name, public_id, avatar_url)")
-      .eq("group_id", trip.group_id)
-      .eq("status", "active"),
+  const [{ data: tm }, { data: contribs }] = await Promise.all([
     supabase
       .from("trip_members")
-      .select("user_id, contribution_target_centavos, participation_status")
-      .eq("trip_id", tripId),
+      .select("user_id, role, contribution_target_centavos, participation_status")
+      .eq("trip_id", tripId)
+      .eq("participation_status", "going"),
     supabase
       .from("contributions")
       .select("member_user_id, amount_centavos, status")
       .eq("trip_id", tripId),
   ]);
 
-  interface GmRow {
-    user_id: string;
-    role: Enums<"member_role">;
-    profiles: { name: string; public_id: string; avatar_url: string | null } | null;
-  }
-  const tmByUser = new Map(
-    (tm ?? []).map((r) => [r.user_id, r]),
-  );
+  // trip_members is authoritative. Group membership alone never makes someone
+  // a participant in this trip.
+  const allUserIds = new Set((tm ?? []).map((member) => member.user_id));
+
+  if (allUserIds.size === 0) return [];
+
+  // Query profiles for all participants
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, name, public_id, avatar_url")
+    .in("id", Array.from(allUserIds));
+
+  const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const tmByUser = new Map((tm ?? []).map((t) => [t.user_id, t]));
+
   const paidByUser = new Map<string, number>();
   for (const c of contribs ?? []) {
     if (c.status === "verified") {
@@ -438,18 +453,22 @@ export async function getTripMembers(tripId: string): Promise<MemberCard[]> {
     }
   }
 
-  return ((gm as unknown as GmRow[]) ?? []).map((m) => {
-    const tmRow = tmByUser.get(m.user_id);
+  return Array.from(allUserIds).map((userId) => {
+    const prof = profileById.get(userId);
+    const tmRow = tmByUser.get(userId);
+    const isCreator = userId === trip.created_by;
+    const defaultRole: Enums<"member_role"> = isCreator ? "owner" : "member";
+
     return {
-      id: m.user_id,
-      name: m.profiles?.name ?? "Member",
-      publicId: m.profiles?.public_id ?? "",
-      avatarUrl: m.profiles?.avatar_url ?? null,
-      role: m.role,
+      id: userId,
+      name: prof?.name ?? (isCreator ? "Trip Creator" : "Member"),
+      publicId: prof?.public_id ?? "",
+      avatarUrl: prof?.avatar_url ?? null,
+      role: (tmRow?.role as Enums<"member_role"> | undefined) ?? defaultRole,
       target: tmRow?.contribution_target_centavos ?? 0,
-      paid: paidByUser.get(m.user_id) ?? 0,
+      paid: paidByUser.get(userId) ?? 0,
       participation: tmRow?.participation_status ?? "going",
-      isCreator: m.user_id === trip.created_by,
+      isCreator,
     };
   });
 }
@@ -465,11 +484,13 @@ export interface PendingInvite {
 
 export async function getTripInvitations(tripId: string): Promise<PendingInvite[]> {
   const supabase = await createClient();
+  const now = new Date().toISOString();
   const { data } = await supabase
     .from("invitations")
     .select("id, role, created_at, profiles:invitee_id(name, public_id)")
     .eq("trip_id", tripId)
     .eq("status", "pending")
+    .or(`expires_at.is.null,expires_at.gt.${now}`)
     .order("created_at", { ascending: false });
 
   interface Row {
@@ -504,6 +525,7 @@ export async function getMyInvitations(): Promise<IncomingInvite[]> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return [];
+  const now = new Date().toISOString();
   const { data } = await supabase
     .from("invitations")
     .select(
@@ -511,6 +533,7 @@ export async function getMyInvitations(): Promise<IncomingInvite[]> {
     )
     .eq("invitee_id", user.id)
     .eq("status", "pending")
+    .or(`expires_at.is.null,expires_at.gt.${now}`)
     .order("created_at", { ascending: false });
 
   interface Row {
@@ -544,11 +567,13 @@ export async function getMyInvitationsCount(): Promise<number> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return 0;
+  const now = new Date().toISOString();
   const { count } = await supabase
     .from("invitations")
     .select("id", { count: "exact", head: true })
     .eq("invitee_id", user.id)
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .or(`expires_at.is.null,expires_at.gt.${now}`);
   return count ?? 0;
 }
 

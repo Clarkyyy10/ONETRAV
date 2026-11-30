@@ -3,7 +3,10 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { pesosToCentavos, logActivity } from "@/lib/data/mutations";
+import { pesosToCentavos } from "@/lib/data/mutations";
+import { invitationResultMessage, type InvitationResult } from "@/lib/invitations";
+import { isOwnedPublicStorageUrl } from "@/lib/supabase/storage";
+import { optionalDateSchema, pesoAmountSchema } from "@/lib/validation";
 
 export type ManageState = { error?: string; ok?: boolean };
 
@@ -18,11 +21,11 @@ const tripSchema = z.object({
   name: z.string().trim().min(1, "Give your trip a name.").max(120),
   destination: z.string().trim().max(120).optional(),
   description: z.string().trim().max(500).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-  fundingDeadline: z.string().optional(),
+  startDate: optionalDateSchema,
+  endDate: optionalDateSchema,
+  fundingDeadline: optionalDateSchema,
   status: z.enum(["planning", "funding", "ready", "ongoing", "completed", "cancelled"]),
-  target: z.coerce.number().min(0).optional(),
+  target: pesoAmountSchema.optional(),
   contributionMode: z.enum(["equal", "custom"]),
 });
 
@@ -46,38 +49,34 @@ export async function updateTripAction(
   if (parsed.data.startDate && parsed.data.endDate && parsed.data.endDate < parsed.data.startDate) {
     return { error: "The end date can't be before the start date." };
   }
+  if (
+    parsed.data.startDate &&
+    parsed.data.fundingDeadline &&
+    parsed.data.fundingDeadline > parsed.data.startDate
+  ) {
+    return { error: "The funding deadline can't be after the trip starts." };
+  }
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
-
-  const { error } = await supabase
-    .from("trips")
-    .update({
-      name: parsed.data.name,
-      destination: parsed.data.destination || null,
-      description: parsed.data.description || null,
-      start_date: parsed.data.startDate || null,
-      end_date: parsed.data.endDate || null,
-      funding_deadline: parsed.data.fundingDeadline || null,
-      status: parsed.data.status,
-      target_centavos: pesosToCentavos(parsed.data.target ?? 0),
-      contribution_mode: parsed.data.contributionMode,
-    })
-    .eq("id", parsed.data.tripId);
-  if (error) return { error: "You don't have permission to edit this trip." };
-
-  await logActivity(supabase, {
-    tripId: parsed.data.tripId,
-    actorId: user.id,
-    action: "trip.updated",
-    entityType: "trip",
-    entityId: parsed.data.tripId,
-    kind: "budget",
-    text: "Updated the trip details",
+  const { data: result, error } = await supabase.rpc("update_trip_settings", {
+    p_trip_id: parsed.data.tripId,
+    p_name: parsed.data.name,
+    p_destination: parsed.data.destination || "",
+    p_description: parsed.data.description || "",
+    p_start_date: parsed.data.startDate || null,
+    p_end_date: parsed.data.endDate || null,
+    p_funding_deadline: parsed.data.fundingDeadline || null,
+    p_status: parsed.data.status,
+    p_target_centavos: pesosToCentavos(parsed.data.target ?? 0),
+    p_contribution_mode: parsed.data.contributionMode,
   });
+  if (error || result !== "updated") {
+    return { error: "You don't have permission to edit this trip." };
+  }
   revalidatePath(`/app/trips/${parsed.data.tripId}`);
   revalidatePath(`/app/trips/${parsed.data.tripId}/settings`);
   return { ok: true };
@@ -97,12 +96,18 @@ export async function updateTripCoverAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
+  if (!isOwnedPublicStorageUrl(parsed.data.coverUrl, "trip-covers", parsed.data.tripId)) {
+    return { error: "That image could not be saved." };
+  }
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("trips")
     .update({ cover_image_url: parsed.data.coverUrl })
-    .eq("id", parsed.data.tripId);
+    .eq("id", parsed.data.tripId)
+    .select("id")
+    .maybeSingle();
   if (error) return { error: "You don't have permission to change the cover." };
+  if (!updated) return { error: "That trip could not be found or edited." };
 
   revalidatePath(`/app/trips/${parsed.data.tripId}`);
   revalidatePath(`/app/trips/${parsed.data.tripId}/settings`);
@@ -114,13 +119,45 @@ export async function searchUsersAction(
   _prev: SearchState,
   formData: FormData,
 ): Promise<SearchState> {
-  const query = String(formData.get("query") ?? "").trim();
+  const parsed = z
+    .object({
+      tripId: z.string().uuid(),
+      query: z
+        .string()
+        .trim()
+        .min(2)
+        .max(80)
+        .regex(/^[\p{L}\p{N}\s@._-]+$/u, "Search using a name or unique ID."),
+    })
+    .safeParse({
+      tripId: formData.get("tripId"),
+      query: formData.get("query"),
+    });
+  if (!parsed.success) {
+    const rawQuery = String(formData.get("query") ?? "").trim();
+    return rawQuery.length < 2 ? { results: [] } : { error: parsed.error.issues[0].message };
+  }
+  const tripId = parsed.data.tripId;
+  const query = parsed.data.query.replace(/^@/, "");
   if (query.length < 2) return { results: [] };
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in again." };
+
+  const { data: trip } = await supabase.from("trips").select("group_id").eq("id", tripId).maybeSingle();
+  if (!trip) return { error: "That trip is not available." };
+  const { data: membership } = await supabase
+    .from("trip_members")
+    .select("role,participation_status")
+    .eq("trip_id", tripId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (membership?.participation_status !== "going" || !["owner", "admin"].includes(membership.role)) {
+    return { error: "You don't have permission to invite people to this trip." };
+  }
 
   const { data, error } = await supabase
     .from("profiles")
@@ -149,7 +186,7 @@ export async function sendInvitationAction(
     .object({
       tripId: z.string().uuid(),
       inviteeId: z.string().uuid(),
-      role: z.enum(["admin", "treasurer", "member"]).default("member"),
+      role: z.enum(["treasurer", "member"]).default("member"),
     })
     .safeParse({
       tripId: formData.get("tripId"),
@@ -164,26 +201,17 @@ export async function sendInvitationAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
 
-  const { error } = await supabase.from("invitations").insert({
-    trip_id: parsed.data.tripId,
-    inviter_id: user.id,
-    invitee_id: parsed.data.inviteeId,
-    role: parsed.data.role,
-    status: "pending",
+  const { error } = await supabase.rpc("create_trip_invitation", {
+    p_trip_id: parsed.data.tripId,
+    p_invitee_id: parsed.data.inviteeId,
+    p_role: parsed.data.role,
   });
   if (error) {
     return { error: "That person may already be invited or a member." };
   }
 
-  await logActivity(supabase, {
-    tripId: parsed.data.tripId,
-    actorId: user.id,
-    action: "invitation.sent",
-    entityType: "invitation",
-    kind: "member",
-    text: "Invited someone to the trip",
-  });
   revalidatePath(`/app/trips/${parsed.data.tripId}/members`);
+  revalidatePath("/app/invitations");
   return { ok: true };
 }
 
@@ -197,11 +225,13 @@ export async function cancelInvitationAction(
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("invitations")
-    .update({ status: "cancelled", responded_at: new Date().toISOString() })
-    .eq("id", parsed.data.inviteId);
-  if (error) return { error: "We couldn't cancel this invitation." };
+  const { data: result, error } = await supabase.rpc("cancel_trip_invitation", {
+    p_invitation_id: parsed.data.inviteId,
+    p_trip_id: parsed.data.tripId,
+  });
+  if (error) return { error: "We couldn't cancel this invitation. Please try again." };
+  const message = invitationResultMessage(result as InvitationResult);
+  if (message) return { error: message };
 
   revalidatePath(`/app/trips/${parsed.data.tripId}/members`);
   return { ok: true };
@@ -241,22 +271,14 @@ export async function updateMemberRoleAction(
     return { error: "The trip creator's role can't be changed." };
   }
 
-  const { error } = await supabase
-    .from("group_members")
-    .update({ role: parsed.data.role })
-    .eq("group_id", trip.group_id)
-    .eq("user_id", parsed.data.userId);
-  if (error) return { error: "You don't have permission to change roles." };
-
-  await logActivity(supabase, {
-    tripId: parsed.data.tripId,
-    actorId: user.id,
-    action: "member.role_changed",
-    entityType: "member",
-    entityId: parsed.data.userId,
-    kind: "member",
-    text: `Changed a member's role to ${parsed.data.role}`,
+  const { data: result, error } = await supabase.rpc("update_trip_member_role", {
+    p_trip_id: parsed.data.tripId,
+    p_user_id: parsed.data.userId,
+    p_role: parsed.data.role,
   });
+  if (error || result !== "updated") {
+    return { error: result === "host_protected" ? "The trip Host's role can't be changed." : "You don't have permission to change this role." };
+  }
   revalidatePath(`/app/trips/${parsed.data.tripId}/members`);
   return { ok: true };
 }
@@ -286,29 +308,13 @@ export async function removeMemberAction(
     return { error: "The trip creator can't be removed." };
   }
 
-  // Safe removal: preserve financial history. Mark participation as left and
-  // revoke access via group membership status. Contributions are untouched.
-  await supabase
-    .from("trip_members")
-    .update({ participation_status: "left" })
-    .eq("trip_id", parsed.data.tripId)
-    .eq("user_id", parsed.data.userId);
-  const { error } = await supabase
-    .from("group_members")
-    .update({ status: "removed" })
-    .eq("group_id", trip.group_id)
-    .eq("user_id", parsed.data.userId);
-  if (error) return { error: "You don't have permission to remove members." };
-
-  await logActivity(supabase, {
-    tripId: parsed.data.tripId,
-    actorId: user.id,
-    action: "member.removed",
-    entityType: "member",
-    entityId: parsed.data.userId,
-    kind: "member",
-    text: "Removed a member from the trip",
+  const { data: result, error } = await supabase.rpc("remove_trip_member", {
+    p_trip_id: parsed.data.tripId,
+    p_user_id: parsed.data.userId,
   });
+  if (error || result !== "removed") {
+    return { error: result === "host_protected" ? "The trip Host can't be removed." : "You don't have permission to remove this member." };
+  }
   revalidatePath(`/app/trips/${parsed.data.tripId}/members`);
   return { ok: true };
 }
