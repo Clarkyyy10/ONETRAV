@@ -16,7 +16,7 @@ export default function ErrorPage({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-bg px-5 py-12 text-text">
-      <section className="w-full max-w-md rounded-card bg-surface p-8 text-center shadow-soft-md ring-1 ring-border">
+      <section className="w-full max-w-md rounded-card bg-surface p-8 text-center shadow-soft-md ring-2 ring-line">
         <Logo className="mx-auto h-12 w-12" />
         <h1 className="mt-5 text-2xl font-extrabold tracking-tight">Something went off route</h1>
         <p className="mt-2 text-sm leading-6 text-text-secondary">

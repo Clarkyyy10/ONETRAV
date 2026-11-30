@@ -3,7 +3,7 @@ import { ComingSoon } from "@/components/app/ComingSoon";
 
 export default function ActivityPage() {
   return (
-    <div className="px-5 py-6 sm:px-8 sm:py-10">
+    <div className="px-5 py-6 sm:px-8 sm:py-8 lg:px-12">
       <AppHeader title="Activity" />
       <ComingSoon
         title="Your activity feed is on the way"

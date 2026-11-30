@@ -15,10 +15,8 @@ const groups = [
     heading: "Trip flow",
     items: [
       { href: "/app", label: "Your trips" },
-      { href: "/app/trips/batangas-staycation", label: "Trip overview" },
-      { href: "/app/trips/batangas-staycation/itinerary", label: "Itinerary" },
-      { href: "/app/trips/batangas-staycation/budget", label: "Budget" },
-    ],
+      { href: "/app/trips", label: "All trips" },
+                ],
   },
   {
     heading: "About",
@@ -52,12 +50,12 @@ export function SiteFooter() {
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-text-muted">
               {g.heading}
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-1">
               {g.items.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-sm text-text-secondary transition-colors duration-200 hover:text-text"
+                    className="inline-block py-1.5 text-sm text-text-secondary transition-colors duration-200 hover:text-text"
                   >
                     {item.label}
                   </Link>

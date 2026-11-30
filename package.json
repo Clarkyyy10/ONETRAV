@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/invitations.test.ts src/lib/security.test.ts src/lib/validation.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/invitations.test.ts src/lib/security.test.ts src/lib/validation.test.ts src/lib/format.test.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -35,7 +35,7 @@ export default async function MembersPage({
   const canManage = ctx.canManageMembers;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       {/* Member cards */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -55,7 +55,7 @@ export default async function MembersPage({
           return (
             <div
               key={m.id}
-              className="rounded-card bg-surface p-4 ring-1 ring-border shadow-soft-sm"
+              className="rounded-card bg-surface p-4 ring-2 ring-line shadow-soft-md"
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent">
@@ -120,7 +120,7 @@ export default async function MembersPage({
 
       {/* Pending invitations */}
       {canManage && (
-        <section className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <section className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold tracking-tight">Pending invitations</h2>
             <span className="text-sm text-text-muted">{invites.length} pending</span>

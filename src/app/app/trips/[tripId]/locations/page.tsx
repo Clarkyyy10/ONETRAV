@@ -47,7 +47,7 @@ export default async function LocationsPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="max-w-4xl space-y-8">
       <p className="text-[15px] text-text-secondary">
         Everyone&rsquo;s saved destinations in order. Tap any stop to open the
         exact spot in Google Maps for navigation.
@@ -70,7 +70,7 @@ export default async function LocationsPage({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 rounded-card bg-surface p-4 ring-1 ring-border shadow-soft-sm transition-all hover:-translate-y-0.5 hover:shadow-soft-md"
+                    className="group flex items-center gap-4 rounded-card bg-surface p-4 ring-2 ring-line shadow-soft-md transition-all hover:-translate-y-0.5 hover:shadow-soft-md"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.7rem] bg-accent-soft text-accent">
                       <CategoryIcon category={item.category} />

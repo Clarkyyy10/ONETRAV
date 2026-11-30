@@ -8,7 +8,7 @@ import {
 } from "@/app/app/trips/[tripId]/actions";
 
 const inputClass =
-  "rounded-control border border-border-strong bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
+  "rounded-control border-2 border-line bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 export function AddDayForm({
   tripId,
@@ -31,8 +31,8 @@ export function AddDayForm({
   if (!open) {
     const cls =
       variant === "primary"
-        ? "inline-flex items-center gap-2 rounded-pill bg-accent px-6 py-3 text-sm font-semibold text-accent-fg shadow-soft-md transition-all hover:bg-accent-hover active:scale-[0.98]"
-        : "inline-flex items-center gap-1.5 rounded-pill bg-surface px-5 py-2.5 text-sm font-semibold text-text ring-1 ring-border-strong shadow-soft-sm transition-colors hover:bg-surface-2";
+        ? "inline-flex items-center gap-2 rounded-control border-[2.5px] border-line bg-accent px-6 py-3 text-sm font-semibold text-accent-fg shadow-soft-md transition-all hover:bg-accent-hover active:scale-[0.98]"
+        : "inline-flex items-center gap-1.5 rounded-control border-[2.5px] border-line bg-surface px-5 py-2.5 text-sm font-semibold text-text ring-2 ring-line shadow-soft-md transition-colors hover:bg-surface-2";
     return (
       <div className={variant === "primary" ? "flex justify-center" : ""}>
         <button onClick={() => setOpen(true)} className={cls}>
@@ -47,7 +47,7 @@ export function AddDayForm({
     <form
       ref={formRef}
       action={formAction}
-      className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm"
+      className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md"
     >
       <input type="hidden" name="tripId" value={tripId} />
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -68,7 +68,7 @@ export function AddDayForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
+          className="rounded-control border-[2.5px] border-line bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
         >
           {pending ? "Adding..." : "Add day"}
         </button>

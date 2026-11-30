@@ -9,7 +9,7 @@ import {
 } from "@/app/app/trips/[tripId]/actions";
 
 const inputClass =
-  "w-full rounded-control border border-border-strong bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
+  "w-full rounded-control border-2 border-line bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 const categorySuggestions = [
   "transportation",
@@ -68,7 +68,7 @@ export function ItineraryItemForm({
     <form
       ref={formRef}
       action={formAction}
-      className="rounded-card bg-surface p-4 ring-1 ring-border shadow-soft-sm"
+      className="rounded-card bg-surface p-4 ring-2 ring-line shadow-soft-md"
     >
       <input type="hidden" name="tripId" value={tripId} />
       <input type="hidden" name="dayId" value={dayId} />
@@ -78,7 +78,7 @@ export function ItineraryItemForm({
         <input name="title" required defaultValue={defaults?.title} placeholder="What is it? e.g. Visit People's Park" className={inputClass} />
         <input name="description" defaultValue={defaults?.description} placeholder="Description (optional)" className={inputClass} />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input name="time" defaultValue={defaults?.time} placeholder="Time (e.g. 10:00)" className={inputClass} />
           <input
             name="category"
@@ -110,13 +110,13 @@ export function ItineraryItemForm({
           </select>
 
           {costType === "fixed" ? (
-            <div className="flex items-center rounded-control border border-border-strong bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30 sm:col-span-2">
+            <div className="flex items-center rounded-control border-2 border-line bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30 sm:col-span-2">
               <span className="mr-1 text-text-muted">₱</span>
               <input name="amount" type="number" min="0" step="0.01" defaultValue={defaults?.amount} placeholder="Amount" className="tnum w-full bg-transparent outline-none placeholder:text-text-muted" />
             </div>
           ) : (
             <>
-              <div className="flex items-center rounded-control border border-border-strong bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+              <div className="flex items-center rounded-control border-2 border-line bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
                 <span className="mr-1 text-text-muted">₱</span>
                 <input name="unitPrice" type="number" min="0" step="0.01" defaultValue={defaults?.unitPrice} placeholder="Unit price" className="tnum w-full bg-transparent outline-none placeholder:text-text-muted" />
               </div>
@@ -133,7 +133,7 @@ export function ItineraryItemForm({
         )}
 
         <div className="flex gap-2">
-          <button type="submit" disabled={pending} className="rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60">
+          <button type="submit" disabled={pending} className="rounded-control border-[2.5px] border-line bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60">
             {pending ? "Saving..." : isEdit ? "Save changes" : "Add stop"}
           </button>
           {onDone && (

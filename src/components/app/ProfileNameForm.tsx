@@ -21,12 +21,12 @@ export function ProfileNameForm({ name }: { name: string }) {
           name="name"
           defaultValue={name}
           required
-          className="flex-1 rounded-control border border-border-strong bg-surface px-3.5 py-2.5 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+          className="flex-1 rounded-control border-2 border-line bg-surface px-3.5 py-2.5 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
         />
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-1.5 rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-control border-[2.5px] border-line bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
         >
           <Check size={16} weight="bold" />
           {pending ? "Saving..." : "Save"}

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import {
   initials,
@@ -16,6 +17,27 @@ import type {
 } from "@/lib/mock";
 import type { Enums } from "@/lib/database.types";
 
+
+export interface AuthUser {
+  id: string;
+  email: string | null;
+}
+
+/**
+ * The signed-in user for this request, read once and shared by every loader.
+ * getClaims() verifies the session JWT's signature (locally with the project's
+ * signing keys when available), so it avoids a round trip to the Auth server on
+ * every call while staying trustworthy. React's cache() dedupes it per request.
+ */
+export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (error || !sub) return null;
+  const email = typeof data.claims.email === "string" ? data.claims.email : null;
+  return { id: sub, email };
+});
+
 export interface SessionProfile {
   id: string;
   name: string;
@@ -23,11 +45,9 @@ export interface SessionProfile {
   avatarUrl: string | null;
 }
 
-export async function getSessionProfile(): Promise<SessionProfile | null> {
+async function loadSessionProfile(): Promise<SessionProfile | null> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return null;
   const { data: profile } = await supabase
     .from("profiles")
@@ -121,6 +141,9 @@ function buildMembers(
     const paid = contributions
       .filter((c) => c.member_user_id === m.user_id && c.status === "verified")
       .reduce((sum, c) => sum + c.amount_centavos, 0);
+    const pending = contributions
+      .filter((c) => c.member_user_id === m.user_id && c.status === "pending")
+      .reduce((sum, c) => sum + c.amount_centavos, 0);
     const name = m.profiles?.name ?? "Member";
     return {
       id: m.user_id,
@@ -128,6 +151,7 @@ function buildMembers(
       initials: initials(name),
       target: m.contribution_target_centavos,
       paid,
+      pending,
     };
   });
 }
@@ -137,7 +161,7 @@ function coverSeedFor(row: { cover_seed: string | null; id: string }): string {
 }
 
 /** Trips visible to the current user, shaped for list/card views. */
-export async function getDashboardTrips(): Promise<Trip[]> {
+async function loadDashboardTrips(): Promise<Trip[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")
@@ -157,6 +181,7 @@ export async function getDashboardTrips(): Promise<Trip[]> {
     status: toViewStatus(row.status),
     coverSeed: coverSeedFor(row),
     coverImageUrl: row.cover_image_url,
+    startDate: row.start_date,
     target: row.target_centavos,
     raised: verifiedTotal(row.contributions),
     spent: row.budget_items.reduce((s, b) => s + (b.actual_centavos ?? 0), 0),
@@ -168,7 +193,7 @@ export async function getDashboardTrips(): Promise<Trip[]> {
 }
 
 /** Full trip detail for the overview / itinerary / budget / contributions pages. */
-export async function getTripView(tripId: string): Promise<Trip | null> {
+async function loadTripView(tripId: string): Promise<Trip | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")
@@ -176,6 +201,8 @@ export async function getTripView(tripId: string): Promise<Trip | null> {
       "id,name,destination,start_date,end_date,status,cover_seed,cover_image_url,target_centavos, trip_members(user_id,contribution_target_centavos,participation_status,profiles(id,name)), contributions(amount_centavos,status,member_user_id), budget_items(id,category,name,estimated_centavos,actual_centavos), itinerary_days(id,title,date,sort_order,itinerary_items(id,start_time,title,description,location,category,estimated_centavos,sort_order)), activity_logs(id,action,metadata,created_at)",
     )
     .eq("id", tripId)
+    .order("created_at", { referencedTable: "activity_logs", ascending: false })
+    .limit(8, { referencedTable: "activity_logs" })
     .maybeSingle();
 
   if (error || !data) return null;
@@ -232,6 +259,7 @@ export async function getTripView(tripId: string): Promise<Trip | null> {
     status: toViewStatus(row.status),
     coverSeed: coverSeedFor(row),
     coverImageUrl: row.cover_image_url,
+    startDate: row.start_date,
     target: row.target_centavos,
     raised: verifiedTotal(row.contributions),
     spent: row.budget_items.reduce((s, b) => s + (b.actual_centavos ?? 0), 0),
@@ -258,9 +286,7 @@ export async function getTripContributions(
   tripId: string,
 ): Promise<ContributionListItem[]> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   const { data, error } = await supabase
     .from("contributions")
     .select("id, amount_centavos, status, payment_method, submitted_at, member_user_id, profiles:member_user_id(name)")
@@ -294,13 +320,11 @@ export async function getTripContributions(
 }
 
 /** Current user's active trip membership and role-derived permissions. */
-export async function getMyTripContext(
+async function loadMyTripContext(
   tripId: string,
 ): Promise<{ userId: string | null; canManageFinance: boolean; canManageMembers: boolean }> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return { userId: null, canManageFinance: false, canManageMembers: false };
 
   const { data: trip } = await supabase
@@ -521,9 +545,7 @@ export interface IncomingInvite {
 
 export async function getMyInvitations(): Promise<IncomingInvite[]> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return [];
   const now = new Date().toISOString();
   const { data } = await supabase
@@ -561,11 +583,9 @@ export async function getMyInvitations(): Promise<IncomingInvite[]> {
   }));
 }
 
-export async function getMyInvitationsCount(): Promise<number> {
+async function loadMyInvitationsCount(): Promise<number> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return 0;
   const now = new Date().toISOString();
   const { count } = await supabase
@@ -659,3 +679,18 @@ export async function getTripSettings(tripId: string) {
     .maybeSingle();
   return data;
 }
+
+/** Cached per request: safe to call from both a layout and its page. */
+export const getSessionProfile = cache(loadSessionProfile);
+
+/** Cached per request: safe to call from both a layout and its page. */
+export const getDashboardTrips = cache(loadDashboardTrips);
+
+/** Cached per request: safe to call from both a layout and its page. */
+export const getTripView = cache(loadTripView);
+
+/** Cached per request: safe to call from both a layout and its page. */
+export const getMyTripContext = cache(loadMyTripContext);
+
+/** Cached per request: safe to call from both a layout and its page. */
+export const getMyInvitationsCount = cache(loadMyInvitationsCount);

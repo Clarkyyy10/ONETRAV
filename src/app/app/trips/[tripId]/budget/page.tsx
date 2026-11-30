@@ -53,18 +53,18 @@ export default async function BudgetPage({
   const variance = actualTotal - estimatedTotal;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       {/* Totals */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <p className="text-sm text-text-muted">Estimated</p>
           <Money centavos={estimatedTotal} size="lg" className="mt-1 block" />
         </div>
-        <div className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <p className="text-sm text-text-muted">Actual so far</p>
           <Money centavos={actualTotal} size="lg" className="mt-1 block" />
         </div>
-        <div className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <p className="text-sm text-text-muted">Difference</p>
           <p className="mt-1">
             {variance === 0 ? (
@@ -88,7 +88,7 @@ export default async function BudgetPage({
           return (
             <section
               key={category}
-              className="overflow-hidden rounded-card bg-surface ring-1 ring-border shadow-soft-sm"
+              className="overflow-hidden rounded-card bg-surface ring-2 ring-line shadow-soft-md"
             >
               <div className="flex items-center justify-between bg-surface-2/60 px-5 py-3">
                 <h2 className="text-sm font-bold tracking-tight">{category}</h2>

@@ -22,7 +22,7 @@ function InvitePersonButton({ tripId, inviteeId }: { tripId: string; inviteeId: 
       <button
         type="submit"
         disabled={pending || state.ok}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-transform active:scale-[0.97] disabled:opacity-60"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-control border-[2.5px] border-line bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-transform active:scale-[0.97] disabled:opacity-60"
       >
         <UserPlus size={14} weight="bold" />
         {pending ? "Sending..." : state.ok ? "Invited" : "Invite"}
@@ -39,7 +39,7 @@ export function InviteMemberPanel({ tripId }: { tripId: string }) {
   );
 
   return (
-    <div className="rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+    <div className="rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
       <h2 className="text-lg font-bold tracking-tight">Invite people</h2>
       <p className="mt-1 text-sm text-text-secondary">
         Search by unique ID (like SAM-8F42K) or name. The ID is the sure way to
@@ -48,7 +48,7 @@ export function InviteMemberPanel({ tripId }: { tripId: string }) {
 
       <form action={formAction} className="mt-4 flex gap-2">
         <input type="hidden" name="tripId" value={tripId} />
-        <div className="flex flex-1 items-center rounded-control border border-border-strong bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+        <div className="flex flex-1 items-center rounded-control border-2 border-line bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
           <MagnifyingGlass size={16} className="mr-2 text-text-muted" />
           <input
             name="query"
@@ -59,7 +59,7 @@ export function InviteMemberPanel({ tripId }: { tripId: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
+          className="rounded-control border-[2.5px] border-line bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
         >
           {pending ? "..." : "Search"}
         </button>

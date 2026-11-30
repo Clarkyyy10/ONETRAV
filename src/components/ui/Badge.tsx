@@ -2,12 +2,13 @@ import type { TripStatus } from "@/lib/mock";
 
 type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
 
+/* Rubber-stamp look: outlined in its own color. */
 const toneClasses: Record<Tone, string> = {
-  neutral: "bg-surface-2 text-text-secondary ring-border",
-  accent: "bg-accent-soft text-accent ring-transparent",
-  success: "bg-success-soft text-success ring-transparent",
-  warning: "bg-warning-soft text-warning ring-transparent",
-  danger: "bg-danger-soft text-danger ring-transparent",
+  neutral: "bg-surface text-text-secondary border-text-secondary",
+  accent: "bg-accent-soft text-accent border-accent",
+  success: "bg-success-soft text-success border-success",
+  warning: "bg-warning-soft text-warning border-warning",
+  danger: "bg-danger-soft text-danger border-danger",
 };
 
 export function Badge({
@@ -21,7 +22,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-xs font-semibold ring-1 ${toneClasses[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border-2 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider ${toneClasses[tone]} ${className}`}
     >
       {children}
     </span>

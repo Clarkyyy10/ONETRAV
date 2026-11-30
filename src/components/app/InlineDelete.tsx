@@ -35,7 +35,7 @@ export function InlineDelete({
         type="submit"
         title={label}
         aria-label={label}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+        className="flex h-10 w-10 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-danger-soft hover:text-danger"
       >
         <Trash size={16} weight="bold" />
       </button>

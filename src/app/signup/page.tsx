@@ -10,7 +10,7 @@ export default function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-accent hover:underline">
+          <Link href="/login" className="inline-block py-2 font-bold text-accent hover:underline">
             Sign in
           </Link>
         </>

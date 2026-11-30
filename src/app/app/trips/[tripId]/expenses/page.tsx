@@ -25,17 +25,17 @@ export default async function ExpensesPage({
   const variance = actual - estimated;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <p className="text-sm text-text-muted">Estimated budget</p>
           <Money centavos={estimated} size="lg" className="mt-1 block" />
         </div>
-        <div className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <p className="text-sm text-text-muted">Actual spent</p>
           <Money centavos={actual} size="lg" className="mt-1 block" />
         </div>
-        <div className="rounded-card bg-surface p-5 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-5 ring-2 ring-line shadow-soft-md">
           <p className="text-sm text-text-muted">Difference</p>
           <p className="mt-1">
             {actual === 0 ? (
@@ -52,7 +52,7 @@ export default async function ExpensesPage({
       </div>
 
       {expenses.length === 0 ? (
-        <div className="rounded-card bg-surface p-8 text-center ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-8 text-center ring-2 ring-line shadow-soft-md">
           <h2 className="text-lg font-bold tracking-tight">No expenses yet</h2>
           <p className="mt-2 text-[15px] text-text-secondary">
             Record what the group actually spends during the trip to compare it
@@ -60,7 +60,7 @@ export default async function ExpensesPage({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface ring-1 ring-border shadow-soft-sm">
+        <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface ring-2 ring-line shadow-soft-md">
           {expenses.map((e) => (
             <li key={e.id} className="flex items-center gap-3 px-5 py-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.7rem] bg-accent-soft text-accent">

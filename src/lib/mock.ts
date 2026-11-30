@@ -20,6 +20,8 @@ export interface Member {
   initials: string;
   target: number;
   paid: number;
+  /** Submitted but not yet verified by the Treasurer. */
+  pending?: number;
 }
 
 export interface BudgetLine {
@@ -61,6 +63,8 @@ export interface Trip {
   status: TripStatus;
   coverSeed: string;
   coverImageUrl?: string | null;
+  /** ISO date (YYYY-MM-DD) the trip starts, when set. */
+  startDate?: string | null;
   target: number;
   raised: number;
   spent: number;

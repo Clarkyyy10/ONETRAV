@@ -1,81 +1,101 @@
 @import "tailwindcss";
 
 /* ============================================================
-   ONETRAVEL — Design Tokens
-   Palette lock: deep teal accent over warm stone neutrals.
-   One accent, one radius system, dual-mode (auto via system).
+   ONETRAVEL · "Sakay" design tokens
+   Jeepney signboard (ink, sun, sky, red; thick lines, hard offset
+   shadows) meets a trip scrapbook (paper, tape, handwriting).
+   Light by default, with a matching dark mode.
    ============================================================ */
 
 :root {
-  /* Surfaces (warm stone neutrals) */
-  --bg: #f7f5f2;
+  /* Paper and surfaces */
+  --bg: #e6ebf0;
   --surface: #ffffff;
-  --surface-2: #f2efea;
-  --surface-inset: #ece8e2;
+  --surface-2: #f3f1ea;
+  --surface-inset: #e9e6dd;
 
-  /* Hairlines & borders */
-  --border: rgb(28 25 23 / 0.08);
-  --border-strong: rgb(28 25 23 / 0.14);
+  /* Hairlines (dividers) and heavy lines (card outlines) */
+  --border: rgb(21 23 26 / 0.12);
+  --border-strong: rgb(21 23 26 / 0.28);
+  --line: #15171a;
+  --hard: #15171a;
 
   /* Text */
-  --text: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #8a8279;
+  --text: #15171a;
+  --text-secondary: #4d535c;
+  --text-muted: #646a73;
 
-  /* Accent (teal — savings + travel, locked across the app) */
-  --accent: #0e7c73;
-  --accent-hover: #0b665f;
-  --accent-soft: #d8efeb;
+  /* Jeepney paint */
+  --accent: #c8102e;
+  --accent-hover: #a10d25;
+  --accent-soft: #fbe3e6;
   --accent-fg: #ffffff;
+  --ink: #15171a;
+  --on-ink: #f3f1ea;
+  --sun: #f5b700;
+  --on-sun: #15171a;
+  --sky: #1d4e9e;
+  --on-sky: #ffffff;
+  --note: #fff1a8;
+  --tape: rgb(240 214 140 / 0.8);
 
-  /* Semantic (used for status, never decoration) */
-  --success: #0f8a5f;
-  --success-soft: #dcf3e8;
-  --warning: #b4740b;
-  --warning-soft: #f8ecd4;
-  --danger: #d1435b;
-  --danger-soft: #fadfe3;
+  /* Semantic */
+  --success: #1e7a45;
+  --success-soft: #e2f2e8;
+  --warning: #a35f00;
+  --warning-soft: #fdf0d5;
+  --danger: #b3261e;
+  --danger-soft: #fbe3e1;
 
-  /* Elevation — soft, tinted, never harsh black */
-  --shadow-sm: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 3px rgb(28 25 23 / 0.05);
-  --shadow-md: 0 4px 12px rgb(28 25 23 / 0.06), 0 2px 4px rgb(28 25 23 / 0.04);
-  --shadow-lg: 0 18px 48px rgb(28 25 23 / 0.10), 0 6px 16px rgb(28 25 23 / 0.06);
+  /* Hard offset shadows (signboard style) */
+  --shadow-sm: 3px 3px 0 var(--hard);
+  --shadow-md: 5px 5px 0 var(--hard);
+  --shadow-lg: 8px 8px 0 var(--hard);
 
-  /* Radius system (shape lock: cards 24px, controls 14px, pills full) */
-  --radius-card: 1.5rem;
-  --radius-control: 0.875rem;
+  --radius-card: 0.875rem;
+  --radius-control: 0.75rem;
   --radius-pill: 999px;
+
+  --paper-dot: rgb(21 23 26 / 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1413;
-    --surface: #161d1c;
-    --surface-2: #1d2524;
-    --surface-inset: #101716;
+    --bg: #101215;
+    --surface: #1a1d21;
+    --surface-2: #22262b;
+    --surface-inset: #0c0e10;
 
-    --border: rgb(255 255 255 / 0.08);
-    --border-strong: rgb(255 255 255 / 0.14);
+    --border: rgb(243 241 234 / 0.10);
+    --border-strong: rgb(243 241 234 / 0.22);
+    --line: #3d434b;
+    --hard: #000000;
 
-    --text: #edecea;
-    --text-secondary: #b4b6b3;
-    --text-muted: #868b89;
+    --text: #f3f1ea;
+    --text-secondary: #c2c6cc;
+    --text-muted: #969ca5;
 
-    --accent: #2dd4bf;
-    --accent-hover: #5eded0;
-    --accent-soft: #10312d;
-    --accent-fg: #04211e;
+    --accent: #ff4d63;
+    --accent-hover: #ff7385;
+    --accent-soft: #3a141b;
+    --accent-fg: #15171a;
+    --ink: #050607;
+    --on-ink: #f3f1ea;
+    --sun: #f5b700;
+    --on-sun: #15171a;
+    --sky: #6f9ee8;
+    --on-sky: #0c1424;
+    --note: #3a3520;
+    --tape: rgb(240 214 140 / 0.35);
 
-    --success: #34d399;
-    --success-soft: #10312a;
-    --warning: #e0b25a;
-    --warning-soft: #33280f;
-    --danger: #fb7185;
-    --danger-soft: #3a1620;
+    --success: #4cc27f;
+    --success-soft: #12301f;
+    --warning: #f0b44c;
+    --warning-soft: #33270f;
+    --danger: #ff7a70;
+    --danger-soft: #3a1714;
 
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 4px 14px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 20px 52px rgb(0 0 0 / 0.55), 0 6px 16px rgb(0 0 0 / 0.4);
+    --paper-dot: rgb(243 241 234 / 0.05);
   }
 }
 
@@ -104,6 +124,17 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 
+  --color-line: var(--line);
+  --color-hard: var(--hard);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-sun: var(--sun);
+  --color-on-sun: var(--on-sun);
+  --color-sky: var(--sky);
+  --color-on-sky: var(--on-sky);
+  --color-note: var(--note);
+  --color-tape: var(--tape);
+
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
   --radius-pill: var(--radius-pill);
@@ -112,7 +143,9 @@
   --shadow-soft-md: var(--shadow-md);
   --shadow-soft-lg: var(--shadow-lg);
 
-  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-karla), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sign: var(--font-bungee), Impact, "Arial Black", sans-serif;
+  --font-hand: var(--font-caveat), "Segoe Print", cursive;
 }
 
 * {
@@ -124,7 +157,9 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -184,4 +219,39 @@ body {
 ::selection {
   background: var(--accent);
   color: var(--accent-fg);
+}
+
+/* Jeepney stripe band */
+.stripe-band {
+  height: 10px;
+  background: linear-gradient(
+    90deg,
+    #c8102e 0 18%,
+    #f5b700 18% 30%,
+    #1d4e9e 30% 48%,
+    #15171a 48% 54%,
+    #c8102e 54% 72%,
+    #f5b700 72% 84%,
+    #1d4e9e 84% 100%
+  );
+}
+
+/* Press-down button feel: lifts on hover, sinks on press */
+.press {
+  transition:
+    transform 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.press:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--hard);
+}
+.press:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--hard);
+}
+
+/* Striped progress fill */
+.fill-stripes {
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 9px, var(--accent-hover) 9px 18px);
 }

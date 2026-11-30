@@ -26,7 +26,7 @@ export function InviteResponseButtons({ inviteId }: { inviteId: string }) {
           <button
             type="submit"
             disabled={accepting || declining}
-            className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-1.5 rounded-control border-[2.5px] border-line bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
           >
             <Check size={16} weight="bold" />
             {accepting ? "Joining trip..." : "Accept invitation"}
@@ -37,7 +37,7 @@ export function InviteResponseButtons({ inviteId }: { inviteId: string }) {
           <button
             type="submit"
             disabled={accepting || declining}
-            className="flex items-center justify-center gap-1.5 rounded-pill bg-surface-2 px-5 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:text-text disabled:opacity-60"
+            className="flex items-center justify-center gap-1.5 rounded-control border-[2.5px] border-line bg-surface-2 px-5 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:text-text disabled:opacity-60"
           >
             <X size={16} weight="bold" />
             Decline

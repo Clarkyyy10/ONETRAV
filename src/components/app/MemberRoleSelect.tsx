@@ -26,7 +26,7 @@ export function MemberRoleSelect({
         name="role"
         defaultValue={role}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="rounded-pill border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold capitalize outline-none focus:border-accent"
+        className="rounded-pill border-2 border-line bg-surface px-3 py-1.5 text-xs font-semibold capitalize outline-none focus:border-accent"
       >
         <option value="admin">Admin</option>
         <option value="treasurer">Treasurer</option>

@@ -60,7 +60,7 @@ function toDefaults(it: ItineraryItemRaw): ItemDefaults {
 }
 
 const iconBtn =
-  "flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40";
+  "flex h-10 w-10 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40";
 
 export function ItineraryEditor({
   tripId,
@@ -88,7 +88,7 @@ export function ItineraryEditor({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-10">
+    <div className="max-w-4xl space-y-10">
       {days.map((day, dayIndex) => {
         const dayTotal = day.items.reduce((s, i) => s + i.estimated_centavos, 0);
         return (
@@ -106,15 +106,15 @@ export function ItineraryEditor({
                     name="title"
                     defaultValue={day.title ?? ""}
                     placeholder={`Day ${dayIndex + 1}`}
-                    className="rounded-control border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none focus:border-accent"
+                    className="rounded-control border-2 border-line bg-surface px-3 py-1.5 text-sm outline-none focus:border-accent"
                   />
                   <input
                     name="date"
                     type="date"
                     defaultValue={day.date ?? ""}
-                    className="rounded-control border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none focus:border-accent"
+                    className="rounded-control border-2 border-line bg-surface px-3 py-1.5 text-sm outline-none focus:border-accent"
                   />
-                  <button type="submit" className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-fg">
+                  <button type="submit" aria-label="Save day name" className="flex h-10 w-10 items-center justify-center rounded-control border-[2.5px] border-line bg-accent text-accent-fg">
                     <Check size={16} weight="bold" />
                   </button>
                 </form>
@@ -139,7 +139,7 @@ export function ItineraryEditor({
                 <p className="tnum mr-1 text-sm font-semibold text-text-secondary">
                   {formatPeso(dayTotal)}
                 </p>
-                <button onClick={() => setEditDay(editDay === day.id ? null : day.id)} className={iconBtn} title="Rename day">
+                <button onClick={() => setEditDay(editDay === day.id ? null : day.id)} className={iconBtn} title="Rename day" aria-label="Rename day">
                   <PencilSimple size={16} weight="bold" />
                 </button>
                 <form
@@ -150,7 +150,7 @@ export function ItineraryEditor({
                 >
                   <input type="hidden" name="tripId" value={tripId} />
                   <input type="hidden" name="dayId" value={day.id} />
-                  <button type="submit" className={iconBtn} title="Delete day">
+                  <button type="submit" className={iconBtn} title="Delete day" aria-label="Delete day">
                     <Trash size={16} weight="bold" />
                   </button>
                 </form>
@@ -177,7 +177,7 @@ export function ItineraryEditor({
                     <span className="absolute -left-[27px] top-4 flex h-5 w-5 items-center justify-center rounded-full bg-surface ring-2 ring-border">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                     </span>
-                    <div className="rounded-card bg-surface p-4 ring-1 ring-border shadow-soft-sm">
+                    <div className="rounded-card bg-surface p-4 ring-2 ring-line shadow-soft-md">
                       <div className="flex items-start gap-3">
                         <span className="tnum w-12 shrink-0 pt-0.5 text-sm font-semibold text-text-muted">
                           {item.start_time || "--"}
@@ -218,7 +218,7 @@ export function ItineraryEditor({
                           <input type="hidden" name="tripId" value={tripId} />
                           <input type="hidden" name="itemId" value={item.id} />
                           <input type="hidden" name="direction" value="up" />
-                          <button type="submit" disabled={itemIndex === 0} className={iconBtn} title="Move up">
+                          <button type="submit" disabled={itemIndex === 0} className={iconBtn} title="Move up" aria-label="Move up">
                             <ArrowUp size={15} weight="bold" />
                           </button>
                         </form>
@@ -226,11 +226,11 @@ export function ItineraryEditor({
                           <input type="hidden" name="tripId" value={tripId} />
                           <input type="hidden" name="itemId" value={item.id} />
                           <input type="hidden" name="direction" value="down" />
-                          <button type="submit" disabled={itemIndex === day.items.length - 1} className={iconBtn} title="Move down">
+                          <button type="submit" disabled={itemIndex === day.items.length - 1} className={iconBtn} title="Move down" aria-label="Move down">
                             <ArrowDown size={15} weight="bold" />
                           </button>
                         </form>
-                        <button onClick={() => setEditItem(item.id)} className={iconBtn} title="Edit stop">
+                        <button onClick={() => setEditItem(item.id)} className={iconBtn} title="Edit stop" aria-label="Edit stop">
                           <PencilSimple size={15} weight="bold" />
                         </button>
                         <form
@@ -241,7 +241,7 @@ export function ItineraryEditor({
                         >
                           <input type="hidden" name="tripId" value={tripId} />
                           <input type="hidden" name="itemId" value={item.id} />
-                          <button type="submit" className={iconBtn} title="Delete stop">
+                          <button type="submit" className={iconBtn} title="Delete stop" aria-label="Delete stop">
                             <Trash size={15} weight="bold" />
                           </button>
                         </form>
@@ -262,7 +262,7 @@ export function ItineraryEditor({
               ) : (
                 <button
                   onClick={() => setAddItemDay(day.id)}
-                  className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-control px-3 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
                 >
                   <Plus size={16} weight="bold" />
                   Add a stop

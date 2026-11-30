@@ -63,7 +63,7 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-1 rounded-pill bg-accent px-5 py-3 text-sm font-semibold text-accent-fg ease-fluid transition-all duration-300 hover:bg-accent-hover active:scale-[0.98] disabled:opacity-60"
+        className="press mt-1 rounded-control border-[2.5px] border-line bg-accent px-5 py-3.5 text-sm font-extrabold uppercase tracking-[0.06em] text-accent-fg shadow-soft-sm disabled:opacity-60"
       >
         {pending ? "Creating account..." : "Create account"}
       </button>

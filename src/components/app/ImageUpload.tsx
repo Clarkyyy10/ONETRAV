@@ -95,7 +95,7 @@ export function ImageUpload({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={busy}
-        className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-4 py-2 text-sm font-semibold text-text ring-1 ring-border-strong transition-colors hover:bg-surface-2 disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 rounded-control border-[2.5px] border-line bg-surface px-4 py-2 text-sm font-semibold text-text ring-1 ring-border-strong transition-colors hover:bg-surface-2 disabled:opacity-60"
       >
         <UploadSimple size={16} weight="bold" />
         {busy ? "Uploading..." : label}
