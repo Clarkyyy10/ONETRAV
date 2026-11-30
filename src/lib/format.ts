@@ -70,3 +70,20 @@ export function toViewCategory(c: string): BudgetCategory {
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
+
+/** Today's calendar date in the Philippines, as YYYY-MM-DD. */
+export function todayInManila(now: Date = new Date()): string {
+  return now.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+}
+
+/**
+ * Whole days from today (Philippine time) until an ISO calendar date.
+ * Negative once the date has passed; null when there is no date.
+ */
+export function daysUntil(isoDate: string | null | undefined, now: Date = new Date()): number | null {
+  if (!isoDate) return null;
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  const [ty, tm, td] = todayInManila(now).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
+}

@@ -19,7 +19,7 @@ export default async function TripSettingsPage({
     `https://picsum.photos/seed/${trip.cover_seed ?? tripId}/720/280`;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="max-w-4xl space-y-8">
       {/* Cover */}
       <section>
         <h2 className="text-lg font-bold tracking-tight">Trip cover</h2>

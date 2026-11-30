@@ -36,7 +36,7 @@ export default async function TripActivityPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-4xl">
       <ul className="space-y-1">
         {entries.map((a) => (
           <li key={a.id} className="flex items-start gap-3 rounded-control px-3 py-3 hover:bg-surface-2/60">

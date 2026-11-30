@@ -16,7 +16,7 @@ export default async function LoginPage({
       footer={
         <>
           New here?{" "}
-          <Link href="/signup" className="font-semibold text-accent hover:underline">
+          <Link href="/signup" className="inline-block py-2 font-bold text-accent hover:underline">
             Create an account
           </Link>
         </>

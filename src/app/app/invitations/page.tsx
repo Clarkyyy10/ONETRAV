@@ -8,11 +8,11 @@ export default async function InvitationsPage() {
   const invites = await getMyInvitations();
 
   return (
-    <div className="px-5 py-6 sm:px-8 sm:py-10">
+    <div className="px-5 py-6 sm:px-8 sm:py-8 lg:px-12">
       <AppHeader title="Invitations" />
 
       {invites.length === 0 ? (
-        <div className="mx-auto mt-10 max-w-md rounded-card bg-surface p-8 text-center ring-1 ring-border shadow-soft-sm">
+        <div className="mx-auto mt-10 max-w-md rounded-card bg-surface p-8 text-center ring-2 ring-line shadow-soft-md">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-2 text-text-secondary">
             <EnvelopeSimple size={26} weight="duotone" />
           </span>
@@ -27,7 +27,7 @@ export default async function InvitationsPage() {
           {invites.map((inv) => (
             <div
               key={inv.id}
-              className="overflow-hidden rounded-card bg-surface ring-1 ring-border shadow-soft-sm"
+              className="overflow-hidden rounded-card bg-surface ring-2 ring-line shadow-soft-md"
             >
               <div className="relative h-28 w-full">
                 <Image

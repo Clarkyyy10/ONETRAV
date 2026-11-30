@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  experimental: {
+    // Only bundle the icons and animation pieces each page actually imports.
+    optimizePackageImports: ["@phosphor-icons/react", "motion"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },

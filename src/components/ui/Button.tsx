@@ -14,7 +14,7 @@ interface BaseProps {
 }
 
 const base =
-  "group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-pill font-semibold ease-fluid transition-all duration-300 active:scale-[0.98] focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none";
+  "group press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control border-[2.5px] border-line font-extrabold disabled:opacity-50 disabled:pointer-events-none";
 
 const sizes: Record<Size, string> = {
   md: "text-sm pl-5 pr-2 py-2",
@@ -27,16 +27,14 @@ const sizesNoIcon: Record<Size, string> = {
 };
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-accent text-accent-fg shadow-soft-md hover:bg-accent-hover hover:shadow-soft-lg",
-  secondary:
-    "bg-surface text-text ring-1 ring-border-strong shadow-soft-sm hover:bg-surface-2",
-  ghost: "bg-transparent text-text hover:bg-surface-2",
+  primary: "bg-accent text-accent-fg shadow-soft-sm",
+  secondary: "bg-surface text-text shadow-soft-sm",
+  ghost: "border-transparent bg-transparent text-text shadow-none hover:bg-surface-2 hover:shadow-none",
 };
 
 const iconWrap: Record<Variant, string> = {
-  primary: "bg-white/15",
-  secondary: "bg-accent-soft text-accent",
+  primary: "bg-black/15",
+  secondary: "bg-sun text-on-sun",
   ghost: "bg-surface-2",
 };
 
@@ -54,7 +52,7 @@ function Inner({
       <span className="inline-flex items-center">{children}</span>
       {trailingIcon && (
         <span
-          className={`flex h-8 w-8 items-center justify-center rounded-full ${iconWrap[variant]} ease-fluid transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
+          className={`flex h-8 w-8 items-center justify-center rounded-[0.5rem] ${iconWrap[variant]} ease-fluid transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
         >
           <ArrowUpRight size={16} weight="bold" />
         </span>

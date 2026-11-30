@@ -13,12 +13,12 @@ export default async function ProfilePage() {
   const name = profile?.name ?? "You";
 
   return (
-    <div className="px-5 py-6 sm:px-8 sm:py-10">
+    <div className="px-5 py-6 sm:px-8 sm:py-8 lg:px-12">
       <AppHeader title="Profile" />
 
       <div className="mt-6 max-w-md space-y-6">
         {/* Identity */}
-        <div className="rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
           <div className="flex items-center gap-4">
             {profile?.avatarUrl ? (
               <Image
@@ -67,7 +67,7 @@ export default async function ProfilePage() {
         </div>
 
         {/* Edit name */}
-        <div className="rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+        <div className="rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
           <ProfileNameForm name={name} />
         </div>
 
@@ -75,7 +75,7 @@ export default async function ProfilePage() {
         <form action={signOutAction}>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-pill bg-surface-2 px-5 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-danger-soft hover:text-danger"
+            className="inline-flex items-center gap-2 rounded-control border-[2.5px] border-line bg-surface-2 px-5 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-danger-soft hover:text-danger"
           >
             <SignOut size={18} weight="bold" />
             Sign out

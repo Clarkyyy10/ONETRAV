@@ -31,10 +31,12 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // IMPORTANT: do not run code between createServerClient and getUser().
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // IMPORTANT: do not run code between createServerClient and getClaims().
+  // getClaims() refreshes an expired session and verifies the JWT signature,
+  // locally when the project uses asymmetric signing keys, so most requests
+  // no longer wait on a round trip to the Auth server.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
 
   const path = request.nextUrl.pathname;
   const isProtected = path === "/app" || path.startsWith("/app/");

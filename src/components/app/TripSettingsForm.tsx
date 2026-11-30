@@ -5,7 +5,7 @@ import { Warning, CheckCircle } from "@phosphor-icons/react";
 import { updateTripAction, type ManageState } from "@/app/app/trips/[tripId]/manage";
 
 const inputClass =
-  "w-full rounded-control border border-border-strong bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
+  "w-full rounded-control border-2 border-line bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 export interface TripSettingsDefaults {
   id: string;
@@ -53,7 +53,7 @@ export function TripSettingsForm({ trip }: { trip: TripSettingsDefaults }) {
         <textarea id="description" name="description" rows={3} defaultValue={trip.description} className={inputClass} />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="startDate">Start date</Label>
           <input id="startDate" name="startDate" type="date" defaultValue={trip.startDate} className={inputClass} />
@@ -64,7 +64,7 @@ export function TripSettingsForm({ trip }: { trip: TripSettingsDefaults }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="fundingDeadline">Funding deadline</Label>
           <input id="fundingDeadline" name="fundingDeadline" type="date" defaultValue={trip.fundingDeadline} className={inputClass} />
@@ -81,10 +81,10 @@ export function TripSettingsForm({ trip }: { trip: TripSettingsDefaults }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="target">Funding target</Label>
-          <div className="flex items-center rounded-control border border-border-strong bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+          <div className="flex items-center rounded-control border-2 border-line bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
             <span className="mr-1 text-text-muted">₱</span>
             <input id="target" name="target" type="number" min="0" step="0.01" defaultValue={trip.target} className="tnum w-full bg-transparent outline-none" />
           </div>
@@ -114,7 +114,7 @@ export function TripSettingsForm({ trip }: { trip: TripSettingsDefaults }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-pill bg-accent px-7 py-3 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
+        className="self-start rounded-control border-[2.5px] border-line bg-accent px-7 py-3 text-sm font-semibold text-accent-fg transition-transform active:scale-[0.98] disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save changes"}
       </button>

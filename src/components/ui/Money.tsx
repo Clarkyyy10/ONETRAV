@@ -42,7 +42,7 @@ export function Money({
     if (!animate || reduce) return;
     if (!inView) return;
     const controls = motionAnimate(0, centavos, {
-      duration: 0.9,
+      duration: 0.5,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => setDisplay(Math.round(v)),
     });

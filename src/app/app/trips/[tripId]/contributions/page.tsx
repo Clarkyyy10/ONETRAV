@@ -36,11 +36,11 @@ export default async function ContributionsPage({
   ).length;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       {/* My contribution + add */}
       <section className="rounded-card bg-accent p-6 text-accent-fg shadow-soft-md">
         <p className="text-sm font-medium text-accent-fg/85">My contribution</p>
-        <div className="mt-3 grid grid-cols-3 gap-4">
+        <div className="mt-3 grid grid-cols-1 gap-4 min-[420px]:grid-cols-3">
           <div>
             <p className="text-xs text-accent-fg/75">Target</p>
             <Money centavos={me?.target ?? 0} size="md" className="mt-0.5 block" />
@@ -66,7 +66,7 @@ export default async function ContributionsPage({
       </section>
 
       {/* Group progress — supportive framing, not shaming */}
-      <section className="rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+      <section className="rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold tracking-tight">The group</h2>
           <p className="text-sm font-medium text-text-secondary">
@@ -111,7 +111,7 @@ export default async function ContributionsPage({
       </section>
 
       {/* Contribution log */}
-      <section className="rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+      <section className="rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
         <h2 className="text-lg font-bold tracking-tight">Contribution log</h2>
         {contributions.length === 0 ? (
           <p className="mt-3 text-sm text-text-secondary">

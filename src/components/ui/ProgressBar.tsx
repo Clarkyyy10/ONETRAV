@@ -10,7 +10,7 @@ interface ProgressBarProps {
 }
 
 const tones = {
-  accent: "bg-accent",
+  accent: "fill-stripes",
   success: "bg-success",
   warning: "bg-warning",
 };
@@ -26,7 +26,7 @@ export function ProgressBar({
 
   return (
     <div
-      className={`h-2.5 w-full overflow-hidden rounded-pill bg-surface-inset ${className}`}
+      className={`h-4 w-full overflow-hidden rounded-pill border-2 border-line bg-surface-2 ${className}`}
       role="progressbar"
       aria-valuenow={clamped}
       aria-valuemin={0}
@@ -34,11 +34,11 @@ export function ProgressBar({
       aria-label={label ?? "Progress"}
     >
       <motion.div
-        className={`h-full rounded-pill ${tones[tone]}`}
+        className={`h-full ${tones[tone]}`}
         initial={reduce ? false : { width: 0 }}
         whileInView={{ width: `${clamped}%` }}
         viewport={{ once: true, amount: 0.6 }}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         style={reduce ? { width: `${clamped}%` } : undefined}
       />
     </div>

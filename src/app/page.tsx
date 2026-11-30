@@ -75,7 +75,7 @@ function Hero() {
 
         {/* Real component preview (not a fake screenshot) */}
         <div className="animate-rise [animation-delay:120ms]">
-          <div className="rounded-card bg-surface-2 p-2 ring-1 ring-border shadow-soft-lg">
+          <div className="rounded-card bg-surface-2 p-2 ring-2 ring-line shadow-soft-lg">
             <div className="overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-surface">
               <div className="relative h-40 w-full">
                 <Image
@@ -172,7 +172,7 @@ function HowItWorks() {
         <ol className="relative space-y-3">
           {steps.map((s, i) => (
             <Reveal as="li" key={s.verb} delay={i * 0.08}>
-              <div className="flex items-start gap-5 rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+              <div className="flex items-start gap-5 rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-accent-soft text-accent">
                   <s.icon size={24} weight="duotone" />
                 </span>
@@ -291,7 +291,7 @@ function FeatureTile({
   body: string;
 }) {
   return (
-    <article className="flex h-full flex-col rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-sm">
+    <article className="flex h-full flex-col rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-md">
       <span className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] bg-accent-soft text-accent">
         <Icon size={22} weight="duotone" />
       </span>
@@ -341,7 +341,7 @@ function FairSplitting() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="rounded-card bg-surface p-6 ring-1 ring-border shadow-soft-lg">
+          <div className="rounded-card bg-surface p-6 ring-2 ring-line shadow-soft-lg">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-text-muted">
               Settlement
             </p>

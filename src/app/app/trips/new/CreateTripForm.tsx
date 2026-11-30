@@ -13,7 +13,7 @@ function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor: stri
 }
 
 const inputClass =
-  "rounded-control border border-border-strong bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
+  "rounded-control border-2 border-line bg-surface px-3.5 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 export function CreateTripForm() {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
@@ -33,7 +33,7 @@ export function CreateTripForm() {
         <input id="destination" name="destination" placeholder="e.g. Laiya, Batangas" className={inputClass} />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="startDate">Start date</Label>
           <input id="startDate" name="startDate" type="date" className={inputClass} />
@@ -46,7 +46,7 @@ export function CreateTripForm() {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="target">Funding target (optional)</Label>
-        <div className="flex items-center rounded-control border border-border-strong bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+        <div className="flex items-center rounded-control border-2 border-line bg-surface px-3.5 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
           <span className="mr-1 text-text-muted">₱</span>
           <input
             id="target"
@@ -73,7 +73,7 @@ export function CreateTripForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-1 self-start rounded-pill bg-accent px-7 py-3 text-sm font-semibold text-accent-fg ease-fluid transition-all duration-300 hover:bg-accent-hover active:scale-[0.98] disabled:opacity-60"
+        className="mt-1 self-start rounded-control border-[2.5px] border-line bg-accent px-7 py-3 text-sm font-semibold text-accent-fg ease-fluid transition-all duration-300 hover:bg-accent-hover active:scale-[0.98] disabled:opacity-60"
       >
         {pending ? "Creating..." : "Create trip"}
       </button>

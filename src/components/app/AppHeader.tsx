@@ -8,14 +8,14 @@ export function AppHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && (
-          <p className="text-sm font-medium text-text-muted">{eyebrow}</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-accent">
+            {eyebrow}
+          </p>
         )}
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {title}
-        </h1>
+        <h1 className="mt-1 font-sign text-3xl leading-none sm:text-4xl">{title}</h1>
       </div>
       {action}
     </div>
